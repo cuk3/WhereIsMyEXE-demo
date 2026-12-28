@@ -1,0 +1,31 @@
+name: Publish text-only demo
+on:
+  push:
+    tags: ['v1.2.3']
+permissions:
+  contents: write
+concurrency:
+  group: whereismyexe-update
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Make a harmless text file for each sample ZIP
+        shell: python
+        run: |
+          import zipfile
+          for arch, lines in [('x64', 450), ('arm64', 555)]:
+              name = f'Sample-1.2.3-windows-{arch}.zip'
+              with zipfile.ZipFile(name, 'w') as archive:
+                  archive.writestr('README.txt', f'WhereIsMyEXE demo v1.2.3 for {arch}.\n' + 'Sample data.\n' * lines)
+      - name: Publish with the built-in token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.2.3 Sample-*.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+            --title 'v1.2.3 · Published by CI' --notes 'Each ZIP contains a README.txt file only. This example syncs the buttons in the publishing job.'
+      - uses: cuk3/WhereIsMyEXE@7151fd2187c670aae5d4bd0ccd07ddfc25ee202f
+        with:
+          mode: commit
