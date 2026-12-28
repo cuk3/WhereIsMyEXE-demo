@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 12
     steps:
       - name: Sync README downloads
-        uses: cuk3/WhereIsMyEXE@809896f329134cdb69c6c94cb002cfffde5c65ea
+        uses: cuk3/WhereIsMyEXE@75ad7d2bcc5f314f7f9318bdfc6e2310f3fce27e
         with:
           mode: commit
           check: ${{ inputs.check && 'true' || 'false' }}
